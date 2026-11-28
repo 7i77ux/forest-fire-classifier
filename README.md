@@ -10,13 +10,28 @@ Spotting a forest fire early means spotting its **smoke**, often before any flam
 
 The final model is a resnet18 pre-trained on ImageNet, fine-tuned on a dataset of 4248 images I assembled and cleaned for the task, with hyper-parameters chosen by Optuna. It classifies a video in real time even on a CPU. Grad-CAM shows where it looks, and a YOLO26s detector, trained separately, draws boxes around flames and smoke.
 
-<!-- FIGURE -->
+![The final model on the demo video](docs/video_demo.png)
 
 ## Results
 
 On the 226 test images, which were never used for training or for choosing the model:
 
-<!-- RESULTS_TABLE -->
+| model | accuracy | macro F1 | false alarms (of 126 `no_fire`) | missed smoke (of 82 `start_fire`) |
+|---|---|---|---|---|
+| **resnet18 + Optuna (final model)** | **0.850** | **0.810** | **6** | 21 |
+| resnet18, starting settings | 0.854 | 0.789 | 8 | 16 |
+| vit_b_16, starting settings | 0.881 | 0.809 | 5 | 12 |
+| convnext_tiny, starting settings | 0.854 | 0.811 | 9 | 17 |
+| efficientnet_b0, starting settings | 0.841 | 0.767 | 3 | 22 |
+| resnet18 trained from random weights | 0.761 | 0.704 | 30 | 14 |
+
+vit_b_16 is the most accurate, but resnet18 is about five times faster and works with Grad-CAM. On an RTX 2060 the final model reads, prepares and classifies **104 video frames per second on the GPU and 42 on the CPU**, so it runs in real time on both.
+
+The YOLO26s detector reaches a **mAP50 of 0.745** (smoke 0.794, fire 0.697; mAP50-95 0.415) on 2153 D-Fire test images.
+
+![Grad-CAM: smoke that the model misses](docs/gradcam_missed_smoke.png)
+
+*Grad-CAM on smoke images that the final model calls `no_fire`: it looks at black borders, subtitles and the sky instead of the haze.*
 
 ## Quick start
 
@@ -35,7 +50,7 @@ The data, the trained models and a demo video come with the repository, so the n
 
 | notebook | what it does | time on an RTX 2060 |
 |---|---|---|
-| `01_train_fire_classifier.ipynb` | explores the data, trains the baseline, compares sizes of training set, architectures, transfer learning, Optuna and dropout, saves the final model and runs it on the demo video | about 3 hours |
+| `01_train_fire_classifier.ipynb` | explores the data, trains the baseline, compares sizes of training set, architectures, transfer learning, Optuna and dropout, saves the final model and runs it on the demo video | about 2.5 hours |
 | `02_gradcam_explanations.ipynb` | Grad-CAM maps of the final model on test images, mistakes included | 1 minute |
 | `03_yolo_fire_smoke_detection.ipynb` | fine-tunes YOLO26s on D-Fire to draw boxes around fire and smoke | about 40 minutes, after downloading D-Fire by hand (3 GB) |
 
@@ -73,6 +88,7 @@ data/test/{fire,no_fire,start_fire}  226 test images
 data/image_sources.csv               source, author and licence of every training image
 models/resnet18_fire.pth             final classifier (45 MB)
 models/yolo26s_dfire.pt              YOLO26s fine-tuned on D-Fire (20 MB)
+docs/                                figures used in this README
 video/demo_wildfire.mp4              46 s public-domain clip used by the demos
 DATA_SOURCES.md                      where the data comes from, and its terms
 ```
@@ -108,7 +124,7 @@ The notebook runs each experiment once, with seed 42. The averages over 5 seeds 
 - **Removing one source at a time** (5 seeds): never better. Without the hard negatives (D, BoWFire, FIgLib, Wikimedia) false alarms jump from 3 to 8 out of 126.
 - **Heavier loss weight for smoke** (1.5 and 2, 5 seeds): a little more smoke caught (missed smoke from 21 to 15 out of 82) but more false alarms (from 3 to 6), and no significant gain in macro F1. Not kept.
 - **Train/validation split** 0.7, 0.85 or 0.9 instead of 0.8: no significant difference.
-- **Dropout** before the last layer (5 seeds): 0.846 against 0.852 without, with slightly more false alarms. Not kept.
+- **Dropout** before the last layer: with seed 42 it looks better in the notebook (0.872 with p = 0.5) but gives more false alarms; over 5 seeds the gain disappeared (0.846 against 0.852 without). Not kept for now.
 - **Architectures**: vit_b_16 is the most accurate, but it is about five times slower than resnet18 and Grad-CAM needs a convolutional network. Among the CNNs, resnet18 is as good as the best one and the fastest, so it is the final model.
 
 **Limitation.** The main error is still smoke taken for `no_fire`: diffuse smoke that fills the whole image, or a thin plume against a hazy sky. The Grad-CAM notebook shows that in these cases the model looks at the borders, at text burned into video frames or at the sky. More images of diffuse and distant smoke, and averaging the predictions over a few consecutive frames of a video, are the next steps.
