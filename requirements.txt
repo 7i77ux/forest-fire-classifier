@@ -1,0 +1,15 @@
+# Python 3.12. Versions used to produce the results in the notebooks.
+torch==2.11.0
+torchvision==0.26.0
+pytorch-lightning==2.6.6
+torchmetrics==1.9.0
+optuna==5.0.0
+ultralytics==8.4.215
+opencv-python==5.0.0.93
+numpy==2.5.2
+pandas==3.1.0
+matplotlib==3.11.2
+pillow==12.3.0
+pyyaml==6.0.3
+ipykernel==7.4.0
+jupyterlab

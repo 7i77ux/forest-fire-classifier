@@ -1,0 +1,17 @@
+# Python and Jupyter
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Created by the notebooks
+logs/
+runs/
+lightning_logs/
+wandb/
+*.ckpt
+video/*_annotated.mp4
+/yolo26*.pt
+
+# D-Fire (downloaded by hand for the YOLO notebook) and the copy used for training
+data/dfire/
+data/dfire_yolo/
