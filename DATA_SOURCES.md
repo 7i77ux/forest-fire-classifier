@@ -2,7 +2,9 @@
 
 The code in this repository is under the MIT licence. The images and the video are **not**: each keeps the terms of its source, listed below. `data/image_sources.csv` gives the source of every training image and, for the Wikimedia Commons ones, the author, the licence and the page of the original file.
 
-## Training images (`data/train`, 4248 images)
+**The image dataset is not included in this repository.** Collections A, C and D and the test set are for private use only and the DeepQuestAI images have no licence, so they may not be redistributed; citing them would not change that. The images from the other sources can be downloaded from the pages linked below. Only the demo video, which is in the public domain, is included.
+
+## Training images (`data/train`, 4248 images, not included)
 
 The file name prefix tells the source.
 
@@ -17,9 +19,9 @@ The file name prefix tells the source.
 
 The FIgLib images are crops of HPWREN camera frames: the area where the smoke of a new fire first appears (`start_fire`), and the same area before the fire (`no_fire`).
 
-## Test images (`data/test`, 226 images)
+## Test images (`data/test`, 226 images, not included)
 
-A test set received as teaching material together with collections A to D. Original sources and licence not documented: private use only. Copies of these images were removed from the training data (see "The dataset" in the README).
+A test set received as teaching material together with collections A to D. Original sources and licence not documented: private use only. Copies of these images were removed from the training data (see "The dataset" in the README). The notebook figures and `docs/gradcam_missed_smoke.png` show a few of them, as examples of the analysis.
 
 ## Demo video (`video/demo_wildfire.mp4`)
 

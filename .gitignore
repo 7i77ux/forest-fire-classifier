@@ -15,3 +15,7 @@ video/*_annotated.mp4
 # D-Fire (downloaded by hand for the YOLO notebook) and the copy used for training
 data/dfire/
 data/dfire_yolo/
+
+# The image dataset is not published (see DATA_SOURCES.md)
+data/train/
+data/test/

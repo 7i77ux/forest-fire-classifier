@@ -46,7 +46,7 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
-The data, the trained models and a demo video come with the repository, so the notebooks run as soon as the packages are installed:
+The trained models, the demo video and the notebooks with all their outputs come with the repository. **The image dataset does not**: part of it cannot be redistributed, see [Why the images are not in this repository](#why-the-images-are-not-in-this-repository). Without it you can read every notebook with its results and use the trained models; running notebooks 01 and 02 again needs the images in `data/train` and `data/test`. Notebook 03 only needs D-Fire, downloaded by hand.
 
 | notebook | what it does | time on an RTX 2060 |
 |---|---|---|
@@ -54,7 +54,7 @@ The data, the trained models and a demo video come with the repository, so the n
 | `02_gradcam_explanations.ipynb` | Grad-CAM maps of the final model on test images, mistakes included | 1 minute |
 | `03_yolo_fire_smoke_detection.ipynb` | fine-tunes YOLO26s on D-Fire to draw boxes around fire and smoke | about 40 minutes, after downloading D-Fire by hand (3 GB) |
 
-The first notebook rewrites `models/resnet18_fire.pth` when it reaches the end: thanks to fixed seeds and deterministic training it gives back the same model.
+With the full dataset in place, the first notebook rewrites `models/resnet18_fire.pth` when it reaches the end: thanks to fixed seeds and deterministic training it gives back the same model.
 
 ### Just the model
 
@@ -70,7 +70,7 @@ net.fc = nn.Linear(net.fc.in_features, len(saved["classes"]))
 net.load_state_dict(saved["state_dict"])
 net.eval()
 
-img = Image.open("data/test/fire/F_1002.jpg").convert("RGB").resize((saved["img_size"], saved["img_size"]))
+img = Image.open("my_photo.jpg").convert("RGB").resize((saved["img_size"], saved["img_size"]))
 x = pil_to_tensor(img).float().div(255).unsqueeze(0)                   # pixels in [0, 1], no normalisation
 print(saved["classes"][net(x).argmax(1).item()])
 ```
@@ -83,9 +83,7 @@ To run it on your own video or on a webcam, change `VIDEO_SOURCE` in step 12 of 
 01_train_fire_classifier.ipynb       training walkthrough, final model, video
 02_gradcam_explanations.ipynb        where the model looks
 03_yolo_fire_smoke_detection.ipynb   boxes around fire and smoke
-data/train/{fire,no_fire,start_fire} 4248 training images (validation is split from these)
-data/test/{fire,no_fire,start_fire}  226 test images
-data/image_sources.csv               source, author and licence of every training image
+data/image_sources.csv               source, author and licence of every training image (images not included)
 models/resnet18_fire.pth             final classifier (45 MB)
 models/yolo26s_dfire.pt              YOLO26s fine-tuned on D-Fire (20 MB)
 docs/                                figures used in this README
@@ -113,6 +111,16 @@ The final dataset mixes the cleaned collections with public sources chosen for w
 | [Wikimedia Commons](https://commons.wikimedia.org) | smoke plumes that look like clouds | 161 |
 
 Each addition was kept only if it helped over 5 seeds on the clean test images (macro F1, with a 95 % confidence interval on the difference). Along the way the macro F1 on the clean test images went from 0.539 (cleaned collections A and C, 1422 images) to 0.743, and false alarms fell from 39 to 5 out of 126 `no_fire` images. Getting the data right moved the scores far more than any choice of architecture.
+
+### Why the images are not in this repository
+
+The 4474 images (4248 for training, 226 for testing) are not published here, because not all of them may be redistributed:
+
+- collections A, C and D and the test set (1887 images) were received as teaching material: their original sources and licence are not documented, so they are for private use only;
+- the DeepQuestAI images (483) come with no licence;
+- the remaining 2104 images, from D-Fire, HPWREN, BoWFire and Wikimedia Commons, may be reused under their own terms, but on their own they would not reproduce the results above.
+
+Citing a source does not give the right to redistribute its images. `data/image_sources.csv` still lists the source of every training image, and [DATA_SOURCES.md](DATA_SOURCES.md) links to every public dataset, so the public part can be downloaded from the original sites. The notebook figures and `docs/gradcam_missed_smoke.png` show a few of the test images, as examples of the analysis.
 
 ## What I tried along the way
 
